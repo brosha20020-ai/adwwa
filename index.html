@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Мой Звонок</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding: 50px; background: #1a1a1a; color: white; }
+        #my-id { font-weight: bold; color: #00ff00; }
+    </style>
+</head>
+<body>
+    <h1>Мини-Звонок</h1>
+    <p>Твой ID: <span id="my-id">...</span></p>
+    <input id="peer-id" placeholder="ID друга">
+    <button onclick="call()">Позвонить</button>
+    <br><br>
+    <video id="localVideo" autoplay muted style="width: 200px; display:none;"></video>
+    <video id="remoteVideo" autoplay style="width: 300px;"></video>
+
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    <script>
+        const peer = new Peer(); // Создаем соединение
+        let localStream;
+
+        // Показываем наш ID
+        peer.on('open', (id) => {
+            document.getElementById('my-id').innerText = id;
+        });
+
+        // Запрашиваем доступ к микрофону и камере
+        navigator.mediaDevices.getUserMedia({ video: true, audio: true })
+            .then(stream => {
+                localStream = stream;
+                document.getElementById('localVideo').srcObject = stream;
+            });
+
+        // Слушаем входящие звонки
+        peer.on('call', (call) => {
+            call.answer(localStream);
+            call.on('stream', (remoteStream) => {
+                document.getElementById('remoteVideo').srcObject = remoteStream;
+            });
+        });
+
+        // Функция звонка
+        function call() {
+            const peerId = document.getElementById('peer-id').value;
+            const call = peer.call(peerId, localStream);
+            call.on('stream', (remoteStream) => {
+                document.getElementById('remoteVideo').srcObject = remoteStream;
+            });
+        }
+    </script>
+</body>
+</html>
